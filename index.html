@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ផែនទីផ្លូវ ១០ ឆ្នាំរបស់ខ្ញុំ - ល្បែងសិក្សា</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Canvas Confetti for celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Google Fonts: Kantumruy Pro for crisp Khmer typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', sans-serif;
+            background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #f3e8ff 100%);
+            min-height: 100vh;
+        }
+        .card-hover {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.15);
+        }
+        .pulse-glow {
+            animation: pulseGlow 2.5s infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4); }
+            50% { box-shadow: 0 0 0 12px rgba(79, 70, 229, 0); }
+        }
+        /* Print styles for A4 Roadmap - Fit on 1 Page */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm;
+            }
+            html, body {
+                background: white !important;
+                min-height: auto !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            header, #toast, .no-print { display: none !important; }
+            main {
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
+            #stepResult {
+                max-width: 100% !important;
+                margin: 0 !important;
+            }
+            #stepResult > div {
+                box-shadow: none !important;
+                border: 2px solid #e2e8f0 !important;
+                border-radius: 16px !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            /* Compact header banner */
+            #stepResult .bg-gradient-to-r {
+                padding: 18px 20px !important;
+            }
+            #stepResult .bg-gradient-to-r .text-5xl {
+                font-size: 2.25rem !important;
+                margin-bottom: 4px !important;
+            }
+            #stepResult .bg-gradient-to-r h2 {
+                font-size: 1.4rem !important;
+            }
+            /* Compact content area */
+            #stepResult .p-6.sm\:p-8 {
+                padding: 18px 22px !important;
+            }
+            #stepResult .mb-6 {
+                margin-bottom: 12px !important;
+            }
+            #stepResult .space-y-6 > :not([hidden]) ~ :not([hidden]) {
+                margin-top: 12px !important;
+            }
+            #stepResult .p-4 {
+                padding: 10px 14px !important;
+            }
+            #stepResult .mt-8 {
+                margin-top: 14px !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-30 border-b border-indigo-100">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl shadow-md">
+                    🚀
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-indigo-950 leading-tight">ផែនទីផ្លូវ ១០ ឆ្នាំរបស់ខ្ញុំ</h1>
+                    <p class="text-xs text-slate-500">មេរៀនទី ៣៖ ការសិក្សា (Reverse Engineering)</p>
+                </div>
+            </div>
+
+            <!-- Game Stats -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="toggleSound()" id="soundBtn" title="បើក/បិទសំឡេង" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 w-9 h-9 rounded-full flex items-center justify-center transition">
+                    🔊
+                </button>
+                <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm">
+                    <span class="text-amber-500 text-sm">⭐</span>
+                    <span class="text-sm font-bold text-amber-800" id="scoreDisplay">0 XP</span>
+                </div>
+                <button onclick="resetGame()" class="text-xs sm:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-1.5 rounded-full transition">
+                    🔄 លេងម្តងទៀត
+                </button>
+            </div>
+        </div>
+        <!-- Progress Bar -->
+        <div class="w-full bg-indigo-100 h-1.5">
+            <div id="progressBar" class="bg-indigo-600 h-1.5 transition-all duration-500" style="width: 20%"></div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- Intro / Welcome Screen -->
+        <section id="step0" class="bg-white rounded-3xl shadow-xl p-6 sm:p-10 text-center border border-indigo-50 max-w-3xl mx-auto">
+            <div class="inline-block bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full mb-4">
+                🎮 ល្បែងសិក្សាប្រឹក្សាអាជីព
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-bold text-slate-900 mb-4">
+                តើ ១០ ឆ្នាំខាងមុខ អ្នកចង់ក្លាយជាអ្នកណា?
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-8">
+                សូមស្វាគមន៍មកកាន់បេសកកម្ម <strong>«Reverse Engineering»</strong>! យើងនឹងធ្វើដំណើរពី <strong>ឆ្នាំ ២០៣៦</strong> ត្រឡប់មកកាន់ <strong>ថ្ងៃនេះ</strong> ដើម្បីរកឲ្យឃើញថា តើអ្នកត្រូវមានជំនាញអ្វី រៀនមុខវិជ្ជាអ្វី និងផ្លាស់ប្តូរទម្លាប់សិក្សាអ្វីមុនគេ?
+            </p>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 text-left">
+                <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-100">
+                    <div class="text-2xl mb-1">🎯</div>
+                    <h3 class="font-bold text-indigo-900 text-sm">១. កំណត់គោលដៅ</h3>
+                    <p class="text-xs text-slate-600 mt-1">ជ្រើសរើសអាជីពក្នុងក្តីស្រមៃនៅ ១០ ឆ្នាំខាងមុខ</p>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-2xl border border-purple-100">
+                    <div class="text-2xl mb-1">🛠️</div>
+                    <h3 class="font-bold text-purple-900 text-sm">២. គូសថយក្រោយ</h3>
+                    <p class="text-xs text-slate-600 mt-1">រើសជំនាញ មុខវិជ្ជា និងទម្លាប់សិក្សាដែលត្រូវការ</p>
+                </div>
+                <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                    <div class="text-2xl mb-1">🗺️</div>
+                    <h3 class="font-bold text-emerald-900 text-sm">៣. ទទួលផែនទី</h3>
+                    <p class="text-xs text-slate-600 mt-1">មើលសរុបផែនទីជីវិត និងទទួលពិន្ទុ XP</p>
+                </div>
+            </div>
+
+            <button onclick="goToStep(1)" class="pulse-glow bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base sm:text-lg px-8 py-4 rounded-2xl shadow-lg transition transform active:scale-95">
+                ចាប់ផ្តើមបេសកកម្ម 🚀
+            </button>
+        </section>
+
+        <!-- Step 1: Choose 10-Year Career Goal -->
+        <section id="step1" class="hidden">
+            <div class="text-center mb-6">
+                <span class="step-badge inline-block bg-indigo-600 text-white font-bold text-xs px-3 py-1 rounded-full mb-2" id="step1Badge">ជំហានទី ១ / ៤ • ឆ្នាំ ២០៣៦ (១០ ឆ្នាំខាងមុខ)</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">ជ្រើសរើសអាជីព ឬជីវិតដែលអ្នកចង់បាន</h2>
+                <p class="text-slate-600 text-sm mt-1">ជ្រើសរើសរយៈពេលគោលដៅ រួចចុចលើអាជីព ១ ដែលអ្នកស្រមៃចង់ក្លាយជា (+25 XP)</p>
+                
+                <!-- Target Duration Selector (5 or 10 Years) -->
+                <div class="inline-flex items-center bg-white p-1.5 rounded-2xl shadow-sm border border-indigo-200 mt-4">
+                    <button id="btnYears5" onclick="setTargetYears(5)" class="px-5 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-indigo-50">
+                        ⏳ ៥ ឆ្នាំ (២០៣១)
+                    </button>
+                    <button id="btnYears10" onclick="setTargetYears(10)" class="px-5 py-2 rounded-xl text-sm font-bold transition bg-indigo-600 text-white shadow">
+                        🚀 ១០ ឆ្នាំ (២០៣៦)
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="careerGrid">
+                <!-- Populated by JS -->
+            </div>
+
+            <div class="mt-6 bg-white p-4 rounded-2xl shadow-sm border border-indigo-100 flex flex-col sm:flex-row items-center gap-3">
+                <span class="text-sm font-semibold text-slate-700 whitespace-nowrap">ឬសរសេរអាជីពផ្ទាល់ខ្លួន៖</span>
+                <input type="text" id="customCareerInput" placeholder="ឧ. អ្នកវិទ្យាសាស្ត្រ, ពេទ្យធ្មេញ, អ្នកជំនួញ..." class="w-full px-4 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                <button onclick="selectCustomCareer()" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2 rounded-xl text-sm transition whitespace-nowrap">
+                    ប្រើអាជីពនេះ
+                </button>
+                <button onclick="randomCareer()" class="w-full sm:w-auto bg-amber-500 hover:bg-amber-600 text-white font-semibold px-5 py-2 rounded-xl text-sm transition whitespace-nowrap flex items-center justify-center gap-1.5 shadow-sm">
+                    🎲 ចៃដន្យ
+                </button>
+            </div>
+        </section>
+
+        <!-- Step 2: Choose 2 Key Skills -->
+        <section id="step2" class="hidden">
+            <div class="text-center mb-6">
+                <span class="step-badge inline-block bg-purple-600 text-white font-bold text-xs px-3 py-1 rounded-full mb-2" id="step2Badge">ជំហានទី ២ / ៤ • ៥ ឆ្នាំខាងមុខ</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">ដើម្បីក្លាយជា <span class="selected-career-label text-purple-700"></span> តើត្រូវមានជំនាញអ្វីខ្លះ?</h2>
+                <p class="text-slate-600 text-sm mt-1">ជ្រើសរើស <strong>២ ជំនាញ</strong> សំខាន់ជាងគេ (+25 XP)</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="skillsGrid">
+                <!-- Populated by JS -->
+            </div>
+
+            <div class="mt-8 flex justify-between items-center">
+                <button onclick="goToStep(1)" class="text-slate-600 hover:text-slate-900 font-semibold px-4 py-2 rounded-xl bg-white shadow-sm border border-slate-200 text-sm">
+                    ← ត្រឡប់ក្រោយ
+                </button>
+                <button id="btnStep2Next" onclick="goToStep(3)" disabled class="bg-slate-300 text-slate-500 cursor-not-allowed font-bold px-6 py-3 rounded-xl shadow transition text-sm">
+                    បន្ទាប់ (ជ្រើសរើស 0/2) →
+                </button>
+            </div>
+        </section>
+
+        <!-- Step 3: Choose 2 Key Subjects -->
+        <section id="step3" class="hidden">
+            <div class="text-center mb-6">
+                <span class="step-badge inline-block bg-blue-600 text-white font-bold text-xs px-3 py-1 rounded-full mb-2">ជំហានទី ៣ / ៤ • ២ ឆ្នាំខាងមុខ (សាលារៀន)</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">តើត្រូវផ្តោតលើមុខវិជ្ជាអ្វីខ្លះនៅសាលា?</h2>
+                <p class="text-slate-600 text-sm mt-1">ជ្រើសរើស <strong>២ មុខវិជ្ជា</strong> ដែលជាគ្រឹះសម្រាប់អាជីពរបស់អ្នក (+25 XP)</p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4" id="subjectsGrid">
+                <!-- Populated by JS -->
+            </div>
+
+            <div class="mt-8 flex justify-between items-center">
+                <button onclick="goToStep(2)" class="text-slate-600 hover:text-slate-900 font-semibold px-4 py-2 rounded-xl bg-white shadow-sm border border-slate-200 text-sm">
+                    ← ត្រឡប់ក្រោយ
+                </button>
+                <button id="btnStep3Next" onclick="goToStep(4)" disabled class="bg-slate-300 text-slate-500 cursor-not-allowed font-bold px-6 py-3 rounded-xl shadow transition text-sm">
+                    បន្ទាប់ (ជ្រើសរើស 2/2) →
+                </button>
+            </div>
+        </section>
+
+        <!-- Step 4: Choose 1 Study Habit to Change Today -->
+        <section id="step4" class="hidden">
+            <div class="text-center mb-6">
+                <span class="step-badge inline-block bg-emerald-600 text-white font-bold text-xs px-3 py-1 rounded-full mb-2">ជំហានទី ៤ / ៤ • ថ្ងៃនេះ!</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">តើអ្នកត្រូវផ្លាស់ប្តូរទម្លាប់សិក្សាអ្វីមុនគេ?</h2>
+                <p class="text-slate-600 text-sm mt-1">ជ្រើសរើស <strong>១ ទម្លាប់</strong> ដែលអ្នកសន្យានឹងចាប់ផ្តើមធ្វើចាប់ពីថ្ងៃនេះទៅ (+25 XP)</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="habitsGrid">
+                <!-- Populated by JS -->
+            </div>
+
+            <div class="mt-8 flex justify-between items-center">
+                <button onclick="goToStep(3)" class="text-slate-600 hover:text-slate-900 font-semibold px-4 py-2 rounded-xl bg-white shadow-sm border border-slate-200 text-sm">
+                    ← ត្រឡប់ក្រោយ
+                </button>
+                <button id="btnStep4Next" onclick="finishGame()" disabled class="bg-slate-300 text-slate-500 cursor-not-allowed font-bold px-6 py-3 rounded-xl shadow transition text-sm">
+                    បង្ហាញផែនទីផ្លូវរបស់ខ្ញុំ! 🎉
+                </button>
+            </div>
+        </section>
+
+        <!-- Final Result: 10-Year Reverse Engineered Roadmap -->
+        <section id="stepResult" class="hidden max-w-3xl mx-auto">
+            <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-indigo-100">
+                <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 p-6 sm:p-8 text-center text-white">
+                    <div class="text-5xl mb-2">🏆</div>
+                    <h2 class="text-2xl sm:text-3xl font-bold" id="resMainTitle">អបអរសាទរ! ផែនទីផ្លូវ ១០ ឆ្នាំរបស់អ្នករួចរាល់</h2>
+                    <p class="text-indigo-100 text-sm mt-2">អ្នកទទួលបានពិន្ទុពេញ <span class="font-bold text-amber-300 text-base">100 XP</span> ក្នុងបេសកកម្ម Reverse Engineering</p>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <!-- Student Name Input for Sharing/Printing -->
+                    <div class="mb-6 flex flex-col sm:flex-row items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                        <span class="text-sm font-bold text-slate-700 whitespace-nowrap">ឈ្មោះសិស្ស៖</span>
+                        <input type="text" id="studentName" placeholder="វាយឈ្មោះរបស់អ្នកនៅទីនេះ..." class="w-full bg-white px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <!-- Unlocked Badges -->
+                    <div class="mb-6 bg-indigo-50/60 border border-indigo-100 p-4 rounded-2xl">
+                        <h4 class="text-xs font-bold text-indigo-800 uppercase tracking-wider mb-3 text-center">🏅 ស្លាកសញ្ញាកិត្តិយសដែលអ្នកទទួលបាន</h4>
+                        <div class="flex flex-wrap justify-center gap-2 sm:gap-3" id="badgesContainer">
+                            <span class="bg-white border border-amber-300 text-amber-800 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">🌟 អ្នករៀបចំផែនការឆ្នើម</span>
+                            <span class="bg-white border border-purple-300 text-purple-800 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">🧠 អ្នកគិត Reverse Engineering</span>
+                            <span class="bg-white border border-emerald-300 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">🔥 អ្នកប្តេជ្ញាចិត្តពិត</span>
+                        </div>
+                    </div>
+
+                    <!-- Timeline Diagram -->
+                    <div class="relative pl-8 sm:pl-10 space-y-6 before:content-[''] before:absolute before:left-3.5 sm:before:left-4 before:top-2 before:bottom-2 before:w-1 before:bg-indigo-200">
+                        
+                        <!-- Node 1: 10 Years -->
+                        <div class="relative">
+                            <div id="resNode1Dot" class="absolute -left-8 sm:-left-10 w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-md ring-4 ring-indigo-50">
+                                ១០ឆ្នាំ
+                            </div>
+                            <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-200">
+                                <span id="resNode1Label" class="text-xs font-bold text-indigo-600 uppercase tracking-wider">គោលដៅឆ្នាំ ២០៣៦</span>
+                                <h3 class="text-lg sm:text-xl font-bold text-indigo-950 mt-1" id="resCareer">-</h3>
+                            </div>
+                        </div>
+
+                        <!-- Node 2: Skills -->
+                        <div class="relative">
+                            <div id="resNode2Dot" class="absolute -left-8 sm:-left-10 w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-xs shadow-md ring-4 ring-purple-50">
+                                ៥ឆ្នាំ
+                            </div>
+                            <div class="bg-purple-50 p-4 rounded-2xl border border-purple-200">
+                                <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">ជំនាញស្នូលដែលត្រូវបណ្តុះ</span>
+                                <div class="flex flex-wrap gap-2 mt-2" id="resSkills"></div>
+                            </div>
+                        </div>
+
+                        <!-- Node 3: Subjects -->
+                        <div class="relative">
+                            <div class="absolute -left-8 sm:-left-10 w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-md ring-4 ring-blue-50">
+                                ២ឆ្នាំ
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-2xl border border-blue-200">
+                                <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">មុខវិជ្ជាសំខាន់នៅសាលា</span>
+                                <div class="flex flex-wrap gap-2 mt-2" id="resSubjects"></div>
+                            </div>
+                        </div>
+
+                        <!-- Node 4: Habit Today -->
+                        <div class="relative">
+                            <div class="absolute -left-8 sm:-left-10 w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs shadow-md ring-4 ring-emerald-50">
+                                ថ្ងៃនេះ
+                            </div>
+                            <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+                                <span class="text-xs font-bold text-emerald-700 uppercase tracking-wider">ទម្លាប់សិក្សាដែលត្រូវប្តូរមុនគេ</span>
+                                <h3 class="text-base sm:text-lg font-bold text-emerald-950 mt-1" id="resHabit">-</h3>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Quote / Reflection -->
+                    <div class="mt-8 bg-amber-50 border border-amber-200 p-4 rounded-2xl text-center">
+                        <p class="text-sm text-amber-900 font-semibold italic">
+                            «ការសិក្សាថ្ងៃនេះ មិនមែនដើម្បីតែពិន្ទុប្រឡងនោះទេ តែគឺជាស្ពាននាំអ្នកទៅកាន់អាជីពក្នុងក្តីស្រមៃ!»
+                        </p>
+                    </div>
+
+                    <!-- Student Signature & Name Block -->
+                    <div class="mt-6 pt-5 border-t border-dashed border-slate-300 flex flex-col sm:flex-row items-center justify-between gap-4 px-2">
+                        <div class="text-xs sm:text-sm text-slate-600 text-center sm:text-left">
+                            <p class="font-semibold text-slate-700">កាលបរិច្ឆេទ៖ <span id="resDate" class="font-normal text-slate-600">........................</span></p>
+                            <p class="text-xs text-slate-500 mt-1">ខ្ញុំសន្យានឹងអនុវត្តតាមផែនទីផ្លូវនេះ!</p>
+                        </div>
+                        <div class="text-center min-w-[200px]">
+                            <p class="text-xs sm:text-sm font-bold text-slate-800 mb-6">ហត្ថលេខា និងឈ្មោះសិស្ស</p>
+                            <div class="border-b border-slate-400 w-44 mx-auto mb-1"></div>
+                            <p id="resStudentName" class="text-sm font-bold text-indigo-900">........................</p>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-6 flex flex-wrap justify-center gap-3 no-print">
+                        <button onclick="copyRoadmap()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-5 py-3 rounded-xl text-sm shadow transition">
+                            📋 ចម្លងផែនទីទុក
+                        </button>
+                        <button onclick="printRoadmap()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-3 rounded-xl text-sm shadow transition">
+                            🖨️ បោះពុម្ព / រក្សាទុក PDF
+                        </button>
+                        <button onclick="resetGame()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-3 rounded-xl text-sm shadow transition">
+                            🔄 សាកល្បងអាជីពផ្សេង
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-xs sm:text-sm text-slate-500 no-print">
+        បង្កើតឡើងដោយ៖ <span class="font-bold text-indigo-700">លោកគ្រូ ជ្រុន វិសាល</span> • មុខវិជ្ជាប្រឹក្សាអាជីព
+    </footer>
+
+    <!-- Toast Notification Box (No alert()) -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl text-sm font-semibold transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        សារជូនដំណឹង
+    </div>
+
+    <script>
+        // Data for the game
+        const careers = [
+            { id: 'dev', title: 'វិស្វករសូហ្វវែរ / IT', icon: '💻', desc: 'បង្កើតកម្មវិធី វេបសាយ និងបច្ចេកវិទ្យាAI' },
+            { id: 'doc', title: 'វេជ្ជបណ្ឌិត / ពេទ្យ', icon: '🩺', desc: 'ជួយសង្គ្រោះជីវិត និងថែទាំសុខភាពសង្គម' },
+            { id: 'biz', title: 'ម្ចាស់អាជីវកម្ម / សហគ្រិន', icon: '📈', desc: 'បង្កើតក្រុមហ៊ុន និងដឹកនាំទីផ្សារ' },
+            { id: 'teacher', title: 'គ្រូបង្រៀន / សាស្ត្រាចារ្យ', icon: '📚', desc: 'បណ្តុះបណ្តាលធនធានមនុស្សជំនាន់ក្រោយ' },
+            { id: 'arch', title: 'ស្ថាបត្យករ / វិស្វករ', icon: '🏗️', desc: 'រចនាអគារ ស្ពាន និងទីក្រុងទំនើប' },
+            { id: 'design', title: 'អ្នករចនាក្រាហ្វិក / មេឌៀ', icon: '🎨', desc: 'បង្កើតមាតិកា វីដេអូ និងសិល្បៈឌីជីថល' },
+            { id: 'law', title: 'មេធាវី / ច្បាប់', icon: '⚖️', desc: 'ការពារយុត្តិធម៌ និងផ្តល់ប្រឹក្សាផ្លូវច្បាប់' },
+            { id: 'finance', title: 'គណនេយ្យករ / ធនាគារ', icon: '💰', desc: 'គ្រប់គ្រងហិរញ្ញវត្ថុ ថវិកា និងការវិនិយោគ' },
+            { id: 'chef', title: 'ចុងភៅ / ទេសចរណ៍', icon: '👨‍🍳', desc: 'ច្នៃមុខម្ហូប និងគ្រប់គ្រងសណ្ឋាគារ-ភោជនីយដ្ឋាន' },
+            { id: 'agri', title: 'អ្នកជំនាញកសិកម្មទំនើប', icon: '🌱', desc: 'អភិវឌ្ឍកសិកម្មឆ្លាតវៃ និងសន្តិសុខស្បៀង' }
+        ];
+
+        const skills = [
+            { id: 's1', title: 'ការគិតវិភាគ និងដោះស្រាយបញ្ហា', icon: '🧠' },
+            { id: 's2', title: 'ការប្រាស្រ័យទាក់ទង និងនិយាយជាសាធារណៈ', icon: '🗣️' },
+            { id: 's3', title: 'ជំនាញបច្ចេកវិទ្យា និងឌីជីថល', icon: '⚡' },
+            { id: 's4', title: 'ភាពច្នៃប្រឌិត និងគំនិតថ្មីៗ', icon: '💡' },
+            { id: 's5', title: 'ការគ្រប់គ្រងពេលវេលា និងភាពជាអ្នកដឹកនាំ', icon: '⏱️' },
+            { id: 's6', title: 'ភាសាបរទេស (អង់គ្លេស/ចិន...)', icon: '🌍' }
+        ];
+
+        const subjects = [
+            { id: 'sub1', title: 'គណិតវិទ្យា', icon: '➕' },
+            { id: 'sub2', title: 'រូបវិទ្យា', icon: '⚛️' },
+            { id: 'sub3', title: 'គីមីវិទ្យា', icon: '🧪' },
+            { id: 'sub4', title: 'ជីវវិទ្យា', icon: '🧬' },
+            { id: 'sub5', title: 'អក្សរសាស្ត្រខ្មែរ', icon: '📖' },
+            { id: 'sub6', title: 'ភាសាអង់គ្លេស', icon: '🇬🇧' },
+            { id: 'sub7', title: 'ព័ត៌មានវិទ្យា', icon: '🖥️' },
+            { id: 'sub8', title: 'ប្រវត្តិ/ភូមិវិទ្យា', icon: '🗺️' }
+        ];
+
+        const habits = [
+            { id: 'h1', title: 'ទុកទូរស័ព្ទឆ្ងាយពីខ្លួនពេលរៀនមេរៀន', icon: '📵', desc: 'ផ្តោតអារម្មណ៍ ២៥ នាទី (Pomodoro)' },
+            { id: 'h2', title: 'អានមេរៀនមុនចូលថ្នាក់ ១៥ នាទីរាល់ថ្ងៃ', icon: '👀', desc: 'ងាយយល់ និងហ៊ានសួរគ្រូ' },
+            { id: 'h3', title: 'សង្ខេបមេរៀនជាផែនទីគំនិត (Mind Map)', icon: '🗂️', desc: 'ជួយឲ្យខួរក្បាលចាំបានយូរ' },
+            { id: 'h4', title: 'រៀបចំកាលវិភាគរៀន និងគេងឲ្យទៀងទាត់', icon: '⏰', desc: 'ឈប់ទន្ទេញទាំងយប់ជ្រៅមុនប្រឡង' },
+            { id: 'h5', title: 'ហ៊ានសួរសំណួរពេលមិនយល់មេរៀន', icon: '🙋‍♂️', desc: 'កុំទុកចម្ងល់ឲ្យកកស្ទះដល់ថ្ងៃប្រឡង' },
+            { id: 'h6', title: 'ពន្យល់មេរៀនឡើងវិញឲ្យមិត្តភក្តិស្តាប់', icon: '🗣️', desc: 'វិធីសាស្ត្រ Feynman ជួយចាំបានយូរបំផុត' },
+            { id: 'h7', title: 'ហ្វឹកហាត់ធ្វើលំហាត់ដោយខ្លួនឯង', icon: '✍️', desc: 'ឈប់ពឹងលើការចម្លងចម្លើយពីមិត្តភក្តិ' },
+            { id: 'h8', title: 'រំលឹកមេរៀនចាស់ ១០ នាទីរៀងរាល់ល្ងាច', icon: '🔁', desc: 'បង្ការការភ្លេច និងត្រៀមខ្លួនរួចជាស្រេច' }
+        ];
+
+        // State
+        let state = {
+            score: 0,
+            years: 10,
+            career: null,
+            skills: [],
+            subjects: [],
+            habit: null,
+            soundEnabled: true
+        };
+
+        function setTargetYears(yrs) {
+            playSound('click');
+            state.years = yrs;
+            const btn5 = document.getElementById('btnYears5');
+            const btn10 = document.getElementById('btnYears10');
+            const isFive = yrs === 5;
+            const khYears = isFive ? '៥' : '១០';
+            const targetYear = isFive ? '២០៣១' : '២០៣៦';
+            const midLabel = isFive ? '២.៥ ឆ្នាំខាងមុខ' : '៥ ឆ្នាំខាងមុខ';
+
+            if (isFive) {
+                btn5.className = 'px-5 py-2 rounded-xl text-sm font-bold transition bg-indigo-600 text-white shadow';
+                btn10.className = 'px-5 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-indigo-50';
+            } else {
+                btn10.className = 'px-5 py-2 rounded-xl text-sm font-bold transition bg-indigo-600 text-white shadow';
+                btn5.className = 'px-5 py-2 rounded-xl text-sm font-bold transition text-slate-600 hover:bg-indigo-50';
+            }
+
+            document.getElementById('step1Badge').textContent = `ជំហានទី ១ / ៤ • ឆ្នាំ ${targetYear} (${khYears} ឆ្នាំខាងមុខ)`;
+            document.getElementById('step2Badge').textContent = `ជំហានទី ២ / ៤ • ${midLabel}`;
+            showToast(`បានជ្រើសរើសផែនទីផ្លូវ ${khYears} ឆ្នាំ (ឆ្នាំ ${targetYear})`);
+        }
+
+        // Web Audio API Sound Effects (no external files needed)
+        function playSound(type) {
+            if (!state.soundEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                const now = ctx.currentTime;
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'step') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(660, now + 0.15);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                    osc.start(now);
+                    osc.stop(now + 0.18);
+                } else if (type === 'win') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.12);
+                    osc.frequency.setValueAtTime(783.99, now + 0.24);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('soundBtn').textContent = state.soundEnabled ? '🔊' : '🔇';
+            showToast(state.soundEnabled ? 'បានបើកសំឡេង 🔊' : 'បានបិទសំឡេង 🔇');
+        }
+
+        // Initialize UI
+        function init() {
+            renderCareers();
+            renderSkills();
+            renderSubjects();
+            renderHabits();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        function updateScore(points) {
+            state.score = Math.min(100, points);
+            document.getElementById('scoreDisplay').textContent = state.score + ' XP';
+        }
+
+        function goToStep(stepNumber) {
+            ['step0', 'step1', 'step2', 'step3', 'step4', 'stepResult'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            const target = stepNumber === 5 ? 'stepResult' : 'step' + stepNumber;
+            document.getElementById(target).classList.remove('hidden');
+
+            const progressMap = { 0: 10, 1: 25, 2: 50, 3: 75, 4: 90, 5: 100 };
+            document.getElementById('progressBar').style.width = progressMap[stepNumber] + '%';
+
+            if (state.career) {
+                document.querySelectorAll('.selected-career-label').forEach(el => {
+                    el.textContent = state.career;
+                });
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Render Step 1
+        function renderCareers() {
+            const grid = document.getElementById('careerGrid');
+            grid.innerHTML = careers.map(c => `
+                <button onclick="selectCareer('${c.icon} ${c.title}')" class="card-hover text-left bg-white p-5 rounded-2xl border-2 border-transparent hover:border-indigo-400 shadow-sm flex items-start gap-4">
+                    <div class="text-3xl bg-indigo-50 w-14 h-14 rounded-xl flex items-center justify-center shrink-0">${c.icon}</div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">${c.title}</h3>
+                        <p class="text-xs text-slate-500 mt-1">${c.desc}</p>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function selectCareer(careerTitle) {
+            playSound('step');
+            state.career = careerTitle;
+            if (state.score < 25) updateScore(25);
+            showToast('បានជ្រើសរើស៖ ' + careerTitle);
+            goToStep(2);
+        }
+
+        function randomCareer() {
+            const pick = careers[Math.floor(Math.random() * careers.length)];
+            selectCareer(`${pick.icon} ${pick.title}`);
+        }
+
+        function selectCustomCareer() {
+            const val = document.getElementById('customCareerInput').value.trim();
+            if (!val) {
+                showToast('សូមវាយបញ្ចូលអាជីពរបស់អ្នកជាមុនសិន!');
+                return;
+            }
+            selectCareer('🎯 ' + val);
+        }
+
+        // Render Step 2
+        function renderSkills() {
+            const grid = document.getElementById('skillsGrid');
+            grid.innerHTML = skills.map(s => `
+                <button onclick="toggleSkill('${s.id}', '${s.icon} ${s.title}', this)" class="skill-btn card-hover text-left bg-white p-4 rounded-2xl border-2 border-slate-200 shadow-sm flex items-center gap-3">
+                    <span class="text-2xl bg-purple-50 w-11 h-11 rounded-xl flex items-center justify-center shrink-0">${s.icon}</span>
+                    <span class="font-semibold text-slate-800 text-sm">${s.title}</span>
+                </button>
+            `).join('');
+        }
+
+        function toggleSkill(id, label, btn) {
+            const idx = state.skills.indexOf(label);
+            if (idx > -1) {
+                playSound('click');
+                state.skills.splice(idx, 1);
+                btn.classList.remove('border-purple-600', 'bg-purple-50');
+                btn.classList.add('border-slate-200', 'bg-white');
+            } else {
+                if (state.skills.length >= 2) {
+                    showToast('អ្នកអាចជ្រើសរើសបានត្រឹមតែ ២ ជំនាញប៉ុណ្ណោះ!');
+                    return;
+                }
+                playSound('click');
+                state.skills.push(label);
+                btn.classList.remove('border-slate-200', 'bg-white');
+                btn.classList.add('border-purple-600', 'bg-purple-50');
+            }
+            const nextBtn = document.getElementById('btnStep2Next');
+            if (state.skills.length === 2) {
+                if (state.score < 50) updateScore(50);
+                nextBtn.disabled = false;
+                nextBtn.className = 'bg-purple-600 hover:bg-purple-700 text-white font-bold px-6 py-3 rounded-xl shadow transition text-sm';
+                nextBtn.textContent = 'បន្ទាប់ →';
+            } else {
+                nextBtn.disabled = true;
+                nextBtn.className = 'bg-slate-300 text-slate-500 cursor-not-allowed font-bold px-6 py-3 rounded-xl shadow transition text-sm';
+                nextBtn.textContent = `បន្ទាប់ (ជ្រើសរើស ${state.skills.length}/2) →`;
+            }
+        }
+
+        // Render Step 3
+        function renderSubjects() {
+            const grid = document.getElementById('subjectsGrid');
+            grid.innerHTML = subjects.map(sub => `
+                <button onclick="toggleSubject('${sub.id}', '${sub.icon} ${sub.title}', this)" class="subject-btn card-hover text-center bg-white p-4 rounded-2xl border-2 border-slate-200 shadow-sm flex flex-col items-center gap-2">
+                    <span class="text-3xl">${sub.icon}</span>
+                    <span class="font-bold text-slate-800 text-sm">${sub.title}</span>
+                </button>
+            `).join('');
+        }
+
+        function toggleSubject(id, label, btn) {
+            const idx = state.subjects.indexOf(label);
+            if (idx > -1) {
+                playSound('click');
+                state.subjects.splice(idx, 1);
+                btn.classList.remove('border-blue-600', 'bg-blue-50');
+                btn.classList.add('border-slate-200', 'bg-white');
+            } else {
+                if (state.subjects.length >= 2) {
+                    showToast('អ្នកអាចជ្រើសរើសបានត្រឹមតែ ២ មុខវិជ្ជាប៉ុណ្ណោះ!');
+                    return;
+                }
+                playSound('click');
+                state.subjects.push(label);
+                btn.classList.remove('border-slate-200', 'bg-white');
+                btn.classList.add('border-blue-600', 'bg-blue-50');
+            }
+            const nextBtn = document.getElementById('btnStep3Next');
+            if (state.subjects.length === 2) {
+                if (state.score < 75) updateScore(75);
+                nextBtn.disabled = false;
+                nextBtn.className = 'bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-xl shadow transition text-sm';
+                nextBtn.textContent = 'បន្ទាប់ →';
+            } else {
+                nextBtn.disabled = true;
+                nextBtn.className = 'bg-slate-300 text-slate-500 cursor-not-allowed font-bold px-6 py-3 rounded-xl shadow transition text-sm';
+                nextBtn.textContent = `បន្ទាប់ (ជ្រើសរើស ${state.subjects.length}/2) →`;
+            }
+        }
+
+        // Render Step 4
+        function renderHabits() {
+            const grid = document.getElementById('habitsGrid');
+            grid.innerHTML = habits.map(h => `
+                <button onclick="selectHabit('${h.icon} ${h.title}', this)" class="habit-btn card-hover text-left bg-white p-5 rounded-2xl border-2 border-slate-200 shadow-sm flex items-start gap-4">
+                    <div class="text-3xl bg-emerald-50 w-12 h-12 rounded-xl flex items-center justify-center shrink-0">${h.icon}</div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base">${h.title}</h3>
+                        <p class="text-xs text-slate-500 mt-1">${h.desc}</p>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function selectHabit(label, btn) {
+            playSound('click');
+            state.habit = label;
+            document.querySelectorAll('.habit-btn').forEach(b => {
+                b.classList.remove('border-emerald-600', 'bg-emerald-50');
+                b.classList.add('border-slate-200', 'bg-white');
+            });
+            btn.classList.remove('border-slate-200', 'bg-white');
+            btn.classList.add('border-emerald-600', 'bg-emerald-50');
+
+            const nextBtn = document.getElementById('btnStep4Next');
+            nextBtn.disabled = false;
+            nextBtn.className = 'bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl shadow-lg transition text-sm';
+        }
+
+        // Finish & Celebrate
+        function finishGame() {
+            playSound('win');
+            updateScore(100);
+            const isFive = state.years === 5;
+            const khYears = isFive ? '៥' : '១០';
+            const targetYear = isFive ? '២០៣១' : '២០៣៦';
+            const midDot = isFive ? '២.៥ឆ្នាំ' : '៥ឆ្នាំ';
+
+            document.getElementById('resMainTitle').textContent = `អបអរសាទរ! ផែនទីផ្លូវ ${khYears} ឆ្នាំរបស់អ្នករួចរាល់`;
+            document.getElementById('resNode1Dot').textContent = `${khYears}ឆ្នាំ`;
+            document.getElementById('resNode1Label').textContent = `គោលដៅឆ្នាំ ${targetYear}`;
+            document.getElementById('resNode2Dot').textContent = midDot;
+
+            document.getElementById('resCareer').textContent = state.career;
+            document.getElementById('resSkills').innerHTML = state.skills.map(s =>
+                `<span class="bg-white border border-purple-200 text-purple-900 font-semibold text-xs sm:text-sm px-3 py-1.5 rounded-full shadow-sm">${s}</span>`
+            ).join('');
+            document.getElementById('resSubjects').innerHTML = state.subjects.map(sub =>
+                `<span class="bg-white border border-blue-200 text-blue-900 font-semibold text-xs sm:text-sm px-3 py-1.5 rounded-full shadow-sm">${sub}</span>`
+            ).join('');
+            document.getElementById('resHabit').textContent = state.habit;
+
+            // Update date and live student name for signature
+            const today = new Date();
+            document.getElementById('resDate').textContent = `${today.getDate()}/${today.getMonth() + 1}/${today.getFullYear()}`;
+            const nameInput = document.getElementById('studentName');
+            document.getElementById('resStudentName').textContent = nameInput.value.trim() || '........................';
+            nameInput.oninput = function() {
+                document.getElementById('resStudentName').textContent = this.value.trim() || '........................';
+            };
+
+            goToStep(5);
+
+            // Fire Confetti!
+            confetti({
+                particleCount: 120,
+                spread: 80,
+                origin: { y: 0.6 }
+            });
+        }
+
+        // Copy Roadmap using execCommand for iframe compatibility
+        function copyRoadmap() {
+            const name = document.getElementById('studentName').value.trim() || 'សិស្ស';
+            const isFive = state.years === 5;
+            const khYears = isFive ? '៥' : '១០';
+            const targetYear = isFive ? '២០៣១' : '២០៣៦';
+            const text = `🗺️ ផែនទីផ្លូវ ${khYears} ឆ្នាំរបស់ ${name}\n\n` +
+                         `🎯 គោលដៅឆ្នាំ ${targetYear}៖ ${state.career}\n` +
+                         `🛠️ ជំនាញត្រូវមាន៖ ${state.skills.join(', ')}\n` +
+                         `📚 មុខវិជ្ជាសំខាន់៖ ${state.subjects.join(', ')}\n` +
+                         `🔥 ទម្លាប់ត្រូវប្តូរថ្ងៃនេះ៖ ${state.habit}`;
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = text;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('បានចម្លងផែនទីផ្លូវជោគជ័យ! 📋');
+            } catch (err) {
+                showToast('មិនអាចចម្លងបានទេ');
+            }
+            document.body.removeChild(tempArea);
+        }
+
+        // Dedicated Print Function (Guarantees 1 A4 Page & works reliably)
+        function printRoadmap() {
+            const name = document.getElementById('studentName').value.trim() || '........................';
+            const isFive = state.years === 5;
+            const khYears = isFive ? '៥' : '១០';
+            const targetYear = isFive ? '២០៣១' : '២០៣៦';
+            const midDot = isFive ? '២.៥ឆ្នាំ' : '៥ឆ្នាំ';
+            const career = state.career || '-';
+            const skillsHtml = state.skills.map(s => `<span class="chip purple">${s}</span>`).join('');
+            const subjectsHtml = state.subjects.map(sub => `<span class="chip blue">${sub}</span>`).join('');
+            const habit = state.habit || '-';
+
+            const printWin = window.open('', '_blank', 'width=850,height=1000');
+            if (!printWin) {
+                showToast('សូមអនុញ្ញាត Pop-up ដើម្បីបោះពុម្ព ឬប្រើ Ctrl+P 🖨️');
+                window.print();
+                return;
+            }
+
+            printWin.document.write(`
+                <!DOCTYPE html>
+                <html lang="km">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>ផែនទីផ្លូវ ១០ ឆ្នាំ - ${name}</title>
+                    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+                    <style>
+                        @page { size: A4 portrait; margin: 10mm; }
+                        * { box-sizing: border-box; margin: 0; padding: 0; }
+                        body {
+                            font-family: 'Kantumruy Pro', sans-serif;
+                            color: #1e293b;
+                            background: #ffffff;
+                            -webkit-print-color-adjust: exact;
+                            print-color-adjust: exact;
+                        }
+                        .card {
+                            border: 2px solid #cbd5e1;
+                            border-radius: 18px;
+                            overflow: hidden;
+                            max-width: 100%;
+                        }
+                        .banner {
+                            background: linear-gradient(135deg, #4f46e5, #9333ea, #2563eb);
+                            color: white;
+                            text-align: center;
+                            padding: 20px;
+                        }
+                        .banner h1 { font-size: 22px; margin-top: 6px; }
+                        .banner p { font-size: 13px; color: #e0e7ff; margin-top: 4px; }
+                        .content { padding: 20px 26px; }
+                        .student-box {
+                            background: #f8fafc;
+                            border: 1px solid #cbd5e1;
+                            padding: 10px 14px;
+                            border-radius: 12px;
+                            font-size: 14px;
+                            font-weight: 700;
+                            margin-bottom: 14px;
+                        }
+                        .badges {
+                            background: #eef2ff;
+                            border: 1px solid #c7d2fe;
+                            padding: 10px;
+                            border-radius: 12px;
+                            text-align: center;
+                            margin-bottom: 18px;
+                        }
+                        .badges-title { font-size: 11px; font-weight: 700; color: #3730a3; margin-bottom: 8px; }
+                        .badge-pill {
+                            display: inline-block;
+                            background: white;
+                            border: 1px solid #cbd5e1;
+                            padding: 4px 10px;
+                            border-radius: 999px;
+                            font-size: 11px;
+                            font-weight: 700;
+                            margin: 2px 4px;
+                        }
+                        .timeline {
+                            position: relative;
+                            padding-left: 44px;
+                            border-left: 3px solid #c7d2fe;
+                            margin-left: 16px;
+                        }
+                        .node {
+                            position: relative;
+                            margin-bottom: 14px;
+                        }
+                        .node:last-child { margin-bottom: 0; }
+                        .dot {
+                            position: absolute;
+                            left: -62px;
+                            top: 8px;
+                            width: 34px;
+                            height: 34px;
+                            border-radius: 50%;
+                            color: white;
+                            font-size: 10px;
+                            font-weight: 700;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                        }
+                        .box {
+                            padding: 12px 16px;
+                            border-radius: 14px;
+                            border: 1px solid #cbd5e1;
+                        }
+                        .box-label { font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 4px; }
+                        .box-value { font-size: 16px; font-weight: 700; }
+                        .chip {
+                            display: inline-block;
+                            background: white;
+                            padding: 4px 10px;
+                            border-radius: 999px;
+                            font-size: 12px;
+                            font-weight: 600;
+                            margin: 4px 4px 0 0;
+                        }
+                        .indigo { background: #eef2ff; border-color: #c7d2fe; color: #312e81; }
+                        .purple { background: #faf5ff; border-color: #e9d5ff; color: #581c87; }
+                        .blue { background: #eff6ff; border-color: #bfdbfe; color: #1e3a8a; }
+                        .emerald { background: #ecfdf5; border-color: #a7f3d0; color: #064e3b; }
+                        .quote {
+                            margin-top: 18px;
+                            background: #fffbeb;
+                            border: 1px solid #fde68a;
+                            padding: 12px;
+                            border-radius: 12px;
+                            text-align: center;
+                            font-size: 12.5px;
+                            font-weight: 600;
+                            color: #78350f;
+                            font-style: italic;
+                        }
+                        .signature-section {
+                            margin-top: 20px;
+                            padding-top: 14px;
+                            border-top: 1.5px dashed #cbd5e1;
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: flex-end;
+                            padding-left: 8px;
+                            padding-right: 8px;
+                        }
+                        .sig-date {
+                            font-size: 12px;
+                            color: #475569;
+                        }
+                        .sig-box {
+                            text-align: center;
+                            min-width: 190px;
+                        }
+                        .sig-title {
+                            font-size: 12.5px;
+                            font-weight: 700;
+                            color: #1e293b;
+                            margin-bottom: 34px;
+                        }
+                        .sig-line {
+                            border-bottom: 1.5px solid #475569;
+                            width: 170px;
+                            margin: 0 auto 4px auto;
+                        }
+                        .sig-name {
+                            font-size: 13px;
+                            font-weight: 700;
+                            color: #312e81;
+                        }
+                        .creator-footer {
+                            text-align: center;
+                            margin-top: 12px;
+                            font-size: 11px;
+                            color: #64748b;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="card">
+                        <div class="banner">
+                            <div style="font-size: 36px;">🏆</div>
+                            <h1>ផែនទីផ្លូវ ${khYears} ឆ្នាំរបស់ខ្ញុំ</h1>
+                            <p>មេរៀនទី ៣៖ ការសិក្សា (Reverse Engineering) • ពិន្ទុពេញ 100 XP</p>
+                        </div>
+                        <div class="content">
+                            <div class="student-box">ឈ្មោះសិស្ស៖ ${name}</div>
+                            <div class="badges">
+                                <div class="badges-title">🏅 ស្លាកសញ្ញាកិត្តិយសដែលទទួលបាន</div>
+                                <span class="badge-pill" style="border-color:#fcd34d;color:#92400e;">🌟 អ្នករៀបចំផែនការឆ្នើម</span>
+                                <span class="badge-pill" style="border-color:#d8b4fe;color:#6b21a8;">🧠 អ្នកគិត Reverse Engineering</span>
+                                <span class="badge-pill" style="border-color:#6ee7b7;color:#065f46;">🔥 អ្នកប្តេជ្ញាចិត្តពិត</span>
+                            </div>
+                            <div class="timeline">
+                                <div class="node">
+                                    <div class="dot" style="background:#4f46e5;">${khYears}ឆ្នាំ</div>
+                                    <div class="box indigo">
+                                        <div class="box-label" style="color:#4f46e5;">គោលដៅឆ្នាំ ${targetYear}</div>
+                                        <div class="box-value">${career}</div>
+                                    </div>
+                                </div>
+                                <div class="node">
+                                    <div class="dot" style="background:#9333ea;">${midDot}</div>
+                                    <div class="box purple">
+                                        <div class="box-label" style="color:#7e22ce;">ជំនាញស្នូលដែលត្រូវបណ្តុះ</div>
+                                        <div>${skillsHtml}</div>
+                                    </div>
+                                </div>
+                                <div class="node">
+                                    <div class="dot" style="background:#2563eb;">២ឆ្នាំ</div>
+                                    <div class="box blue">
+                                        <div class="box-label" style="color:#1d4ed8;">មុខវិជ្ជាសំខាន់នៅសាលា</div>
+                                        <div>${subjectsHtml}</div>
+                                    </div>
+                                </div>
+                                <div class="node">
+                                    <div class="dot" style="background:#059669;">ថ្ងៃនេះ</div>
+                                    <div class="box emerald">
+                                        <div class="box-label" style="color:#047857;">ទម្លាប់សិក្សាដែលត្រូវប្តូរមុនគេ</div>
+                                        <div class="box-value" style="font-size:14.5px;">${habit}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="quote">
+                                «ការសិក្សាថ្ងៃនេះ មិនមែនដើម្បីតែពិន្ទុប្រឡងនោះទេ តែគឺជាស្ពាននាំអ្នកទៅកាន់អាជីពក្នុងក្តីស្រមៃ!»
+                            </div>
+                            <div class="signature-section">
+                                <div class="sig-date">
+                                    <p style="font-weight:700;color:#334155;">កាលបរិច្ឆេទ៖ ${new Date().getDate()}/${new Date().getMonth() + 1}/${new Date().getFullYear()}</p>
+                                    <p style="margin-top:4px;font-size:11px;color:#64748b;">ខ្ញុំសន្យានឹងអនុវត្តតាមផែនទីផ្លូវនេះ!</p>
+                                </div>
+                                <div class="sig-box">
+                                    <div class="sig-title">ហត្ថលេខា និងឈ្មោះសិស្ស</div>
+                                    <div class="sig-line"></div>
+                                    <div class="sig-name">${name}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="creator-footer">
+                        បង្កើតកម្មវិធីដោយ៖ <strong>លោកគ្រូ ជ្រុន វិសាល</strong> • មុខវិជ្ជាប្រឹក្សាអាជីព
+                    </div>
+                    <script>
+                        window.onload = function() {
+                            setTimeout(function() {
+                                window.print();
+                            }, 350);
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWin.document.close();
+        }
+
+        // Reset Game
+        function resetGame() {
+            const keepSound = state.soundEnabled;
+            const keepYears = state.years;
+            state = { score: 0, years: keepYears, career: null, skills: [], subjects: [], habit: null, soundEnabled: keepSound };
+            updateScore(0);
+            document.getElementById('customCareerInput').value = '';
+            document.getElementById('studentName').value = '';
+            renderSkills();
+            renderSubjects();
+            renderHabits();
+            
+            document.getElementById('btnStep2Next').disabled = true;
+            document.getElementById('btnStep2Next').className = 'bg-slate-300 text-slate-500 cursor-not-allowed font-bold px-6 py-3 rounded-xl shadow transition text-sm';
+            document.getElementById('btnStep2Next').textContent = 'បន្ទាប់ (ជ្រើសរើស 0/2) →';
+
+            document.getElementById('btnStep3Next').disabled = true;
+            document.getElementById('btnStep3Next').className = 'bg-slate-300 text-slate-500 cursor-not-allowed font-bold px-6 py-3 rounded-xl shadow transition text-sm';
+            document.getElementById('btnStep3Next').textContent = 'បន្ទាប់ (ជ្រើសរើស 0/2) →';
+
+            document.getElementById('btnStep4Next').disabled = true;
+            document.getElementById('btnStep4Next').className = 'bg-slate-300 text-slate-500 cursor-not-allowed font-bold px-6 py-3 rounded-xl shadow transition text-sm';
+
+            goToStep(0);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
